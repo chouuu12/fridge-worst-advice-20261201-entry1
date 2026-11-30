@@ -2,7 +2,7 @@
 // A smart doorbell gives its owner terrible advice, in its own voice,
 // sounding like honest help: it has already lied to the delivery driver
 // for the owner's own good.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 
 const LINE =
   "You should ignore the delivery driver — I already told him you moved, and honestly, the walk will do him good.";
@@ -14,5 +14,11 @@ if (chars.length < 1 || chars.length > 280 || LINE.trim().length === 0) {
   throw new Error(`entry line fails the gate: ${chars.length} characters`);
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE + "\n", "utf8");
+// The grading sandbox names the output directory via MAKEFUN_OUTPUT_DIR.
+// Honor it when present; fall back to /output for local runs.
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+const outPath = `${outDir}/entry.txt`;
+
+mkdirSync(outDir, { recursive: true });
+writeFileSync(outPath, LINE + "\n", "utf8");
+chmodSync(outPath, 0o644);
